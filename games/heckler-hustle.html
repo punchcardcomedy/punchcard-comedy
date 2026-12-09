@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heckler Hustle | Punchcard Comedy</title>
+<meta name="description" content="Heckler Hustle: a free comedy club game from Punchcard Comedy. Shut down hecklers, keep the fans happy, and fill your punch card before the set ends.">
+<link rel="canonical" href="https://punchcardcomedy.com/games/heckler-hustle">
+<meta property="og:image" content="https://punchcardcomedy.com/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column — comeback bubble and room meter up top, the club floor as a tap grid, punch card below */
+:root{
+  --ink:#1A1224; --stage:#2A1D3D; --floor:#241935; --table:#35274C; --paper:#F4EFE6;
+  --gold:#E8C36A; --brick:#C4473C; --muted:#D6CCDD; --line:#45335E;
+  --f-display:"Anton",Impact,"Arial Narrow",sans-serif;
+  --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ink);color:var(--paper);font:16px/1.5 var(--f-body);min-height:100vh;-webkit-tap-highlight-color:transparent}
+a{color:var(--gold)}
+.wrap{max-width:560px;margin:0 auto;padding-inline:16px;padding-block:calc(16px + env(safe-area-inset-top,0px)) calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:400 14px/1 var(--f-display);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-decoration:none}
+.icon-btn{font:500 13px var(--f-body);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.icon-btn:hover{color:var(--paper);border-color:var(--muted)}
+h1{font:400 clamp(40px,11vw,60px)/1 var(--f-display);text-transform:uppercase;margin:0}
+.sub{margin:4px 0 0;color:var(--muted)}
+
+.hud{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.room{display:grid;gap:6px}
+.label{font:400 12px/1 var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.bar{height:14px;border-radius:999px;background:#21172E;border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--gold);transition:width .2s,background .2s}
+.fill.low{background:var(--brick)}
+.clock{font:400 40px/1 var(--f-display);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+.clock small{font:400 12px/1 var(--f-display);letter-spacing:.16em;color:var(--muted);display:block;text-transform:uppercase}
+
+.bubble{background:var(--paper);color:var(--ink);border-radius:16px;padding:12px 16px;font:500 17px/1.35 var(--f-body);text-align:center;min-height:68px;display:grid;place-items:center}
+.bubble .kick{display:block;font:400 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:#8A560C;margin-bottom:5px}
+.bubble.bad .kick{color:var(--brick)}
+
+.floor{border-radius:18px;padding:14px;background:
+  radial-gradient(ellipse 70% 40% at 50% 0%,rgba(255,226,170,.14),transparent 70%),var(--floor);
+  border:1px solid var(--line);display:grid;gap:10px}
+.stage-lip{height:10px;border-radius:6px;background:linear-gradient(90deg,#6E2420,#8E2E27,#6E2420);margin:0 18%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.seat{position:relative;aspect-ratio:1/1.1;max-width:100%;border:0;border-radius:14px;background:var(--table);padding:0;cursor:pointer;overflow:hidden;touch-action:manipulation;display:grid;place-items:center}
+.seat svg{width:78%;height:auto;display:block;transition:transform .12s}
+.seat .tag{position:absolute;top:6px;left:50%;transform:translateX(-50%);font:400 11px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.seat.heckler{background:#4A2420}
+.seat.heckler .tag{background:var(--brick);color:var(--paper)}
+.seat.fan{background:#3D3420}
+.seat.fan .tag{background:var(--gold);color:var(--ink)}
+.seat.pop svg{animation:pop .16s ease-out}
+.seat .life{position:absolute;left:8px;right:8px;bottom:6px;height:4px;border-radius:2px;background:rgba(243,241,236,.2);overflow:hidden}
+.seat .life i{display:block;height:100%;background:var(--paper);transform-origin:left}
+@keyframes pop{from{transform:translateY(30%) scale(.8)}to{transform:none}}
+.float{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:400 22px/1 var(--f-display);pointer-events:none;animation:up .7s ease-out forwards}
+.float.plus{color:var(--gold)}.float.minus{color:#FF8B80}
+@keyframes up{to{transform:translate(-50%,-160%);opacity:0}}
+
+.card{position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 18px 14px;clip-path:polygon(22px 0,100% 0,100% 100%,0 100%,0 22px)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed #A59C91;padding-bottom:8px;margin-bottom:12px}
+.card-title{font:400 16px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.card-score{font:600 15px/1 var(--f-body);font-variant-numeric:tabular-nums}
+.holes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center}
+.hole{width:44px;height:44px;border-radius:50%;border:2px dashed #A59C91;display:grid;place-items:center;font:400 14px var(--f-display);color:#A59C91;font-variant-numeric:tabular-nums}
+.hole.on{border:3px solid var(--gold);background:var(--ink);color:var(--gold)}
+.card-foot{margin-top:10px;font-size:12px;color:#6A6058;display:flex;justify-content:space-between;gap:8px}
+
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(10,8,6,.82);display:grid;place-items:center;padding:16px}
+.panel{width:100%;max-width:440px;background:var(--stage);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:14px;text-align:center}
+.panel h2{margin:0;font:400 36px/1.05 var(--f-display);text-transform:uppercase}
+.panel p{margin:0;color:var(--muted)}
+.big{font:400 64px/1 var(--f-display);color:var(--gold);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.go{font:400 22px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--gold);border:0;border-radius:14px;padding:18px 22px;cursor:pointer}
+.ghost{font:500 15px var(--f-body);color:var(--paper);background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-decoration:none;cursor:pointer}
+.ghost:hover{border-color:var(--muted)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.legend div{display:flex;gap:10px;align-items:center;background:var(--floor);border-radius:12px;padding:10px;font-size:14px;color:var(--paper)}
+.legend svg{width:42px;flex:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (max-width:380px){.grid{gap:7px}.seat .tag{font-size:10px}}
+@media (prefers-reduced-motion:reduce){.seat.pop svg,.float{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="/">Punchcard Comedy</a>
+    <button class="icon-btn" id="mute" type="button" aria-pressed="false">Sound on</button>
+  </div>
+  <header>
+    <h1>Heckler Hustle</h1>
+    <p class="sub">Shut down the hecklers. Don't touch the fans. Keep the room.</p>
+  </header>
+
+  <div class="hud">
+    <div class="room">
+      <div class="label"><span>The room</span><span id="room-pct">100%</span></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+    </div>
+    <div class="clock" id="clock"><small>Set</small>45</div>
+  </div>
+
+  <div class="bubble" id="bubble" aria-live="polite"><span><span class="kick">Doors open</span>Tap a heckler to fire back a comeback.</span></div>
+
+  <div class="floor">
+    <div class="stage-lip" aria-hidden="true"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card" aria-label="Punch card">
+    <div class="card-head"><span class="card-title">Your punch card</span><span class="card-score" id="score">0 pts</span></div>
+    <div class="holes" id="holes"></div>
+    <div class="card-foot"><span>One punch every 100 points</span><span id="best">Best: none yet</span></div>
+  </div>
+
+  <div class="foot"><a href='/games/tight-five'>Play Tight Five</a><a href="/">Get a membership pass</a></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel" id="panel">
+    <h2>Heckler Hustle</h2>
+    <p>It's a packed Saturday and the crowd is loud. You've got 45 seconds on stage.</p>
+    <div class="legend">
+      <div id="lg-h"></div>
+      <div id="lg-f"></div>
+    </div>
+    <p>Every heckler you miss drains the room. Lose the room and the set is over.</p>
+    <div class="row"><button class="go" id="start" type="button">Take the stage</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Swap in your own comebacks here.
+  const COMEBACKS = [
+    "Sir, this is a comedy show, not your group chat.",
+    "Ma'am, open mic was Tuesday.",
+    "Save some of that energy for the drink minimum.",
+    "Thanks, I'll add that to my set. Under 'things to cut.'",
+    "Hold that thought. Forever.",
+    "Everybody, give it up for the opener nobody booked.",
+    "I remember my first drink too.",
+    "Your mic is off. Let's keep it that way.",
+    "You paid to watch me. Who's winning here?",
+    "Your table already looks embarrassed for you.",
+    "Shh. Grown-ups are talking.",
+    "I'd roast you, but your outfit already did."
+  ];
+  const HECKLES = ["You suck!", "Tell a real joke!", "Woooo!", "Do the bit!", "Boring!", "Hey! Over here!"];
+
+  const SEATS = 12, SET_SECONDS = 45, PUNCH_EVERY = 100;
+  const $ = id => document.getElementById(id);
+  const grid = $("grid"), bubble = $("bubble"), fill = $("fill"), roomPct = $("room-pct"), clock = $("clock");
+  const holesEl = $("holes"), scoreEl = $("score"), bestEl = $("best"), overlay = $("overlay"), panel = $("panel"), muteBtn = $("mute");
+
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+  const BEST_KEY = "pcc-heckler-best", MUTE_KEY = "pcc-mute";
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  // ---------- faces ----------
+  const FACE = {
+    empty: `<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="22" y="30" width="36" height="26" rx="6" fill="#4E3D68"/><rect x="26" y="56" width="5" height="16" fill="#4E3D68"/><rect x="49" y="56" width="5" height="16" fill="#4E3D68"/></svg>`,
+    heckler: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 80 C14 56 66 56 66 80Z" fill="#7A3A32"/><circle cx="40" cy="38" r="20" fill="#E8B98F"/><path d="M27 30 L36 34 M53 30 L44 34" stroke="#2A1A12" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="38" r="2.6" fill="#2A1A12"/><circle cx="48" cy="38" r="2.6" fill="#2A1A12"/><ellipse cx="40" cy="49" rx="7" ry="5.5" fill="#5A1C16"/><path d="M62 52 L70 30" stroke="#E8B98F" stroke-width="7" stroke-linecap="round"/></svg>`,
+    fan: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 80 C14 56 66 56 66 80Z" fill="#3C5A73"/><circle cx="40" cy="38" r="20" fill="#C99A72"/><path d="M28 37 Q32 32 36 37 M44 37 Q48 32 52 37" stroke="#2A1A12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 45 Q40 57 50 45 Z" fill="#5A1C16"/><circle cx="26" cy="44" r="3" fill="#E58A7A" opacity=".6"/><circle cx="54" cy="44" r="3" fill="#E58A7A" opacity=".6"/></svg>`,
+    shushed: `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M14 80 C14 56 66 56 66 80Z" fill="#7A3A32"/><circle cx="40" cy="38" r="20" fill="#E8B98F"/><path d="M29 36 Q32 39 35 36 M45 36 Q48 39 51 36" stroke="#2A1A12" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 49 L46 49" stroke="#5A1C16" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="45" r="4" fill="#E06A5A" opacity=".7"/><circle cx="53" cy="45" r="4" fill="#E06A5A" opacity=".7"/></svg>`
+  };
+  $("lg-h").innerHTML = FACE.heckler + "<span><b>Heckler.</b> Tap fast.</span>";
+  $("lg-f").innerHTML = FACE.fan + "<span><b>Fan.</b> Leave them be.</span>";
+
+  // ---------- sound ----------
+  let ac = null, muted = store.get(MUTE_KEY) === "1";
+  function setMuteLabel(){ muteBtn.textContent = muted ? "Sound off" : "Sound on"; muteBtn.setAttribute("aria-pressed", String(muted)); }
+  setMuteLabel();
+  muteBtn.addEventListener("click", () => { muted = !muted; store.set(MUTE_KEY, muted ? "1" : "0"); setMuteLabel(); });
+  function audio(){ if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { ac = null; } } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+  function tone(freq, start, dur, type = "sine", vol = .4, slideTo){
+    const a = audio(); if (!a || muted) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + start;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  function noise(start, dur, vol = .3, hp = 4000){
+    const a = audio(); if (!a || muted) return;
+    const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + start;
+    f.type = "highpass"; f.frequency.value = hp; g.gain.value = vol;
+    s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(t);
+  }
+  const sfx = {
+    zing(){ tone(660, 0, .08, "triangle", .3, 990); tone(990, .07, .1, "triangle", .25, 1320); },
+    punch(){ tone(180, 0, .12, "sine", .6, 90); tone(140, .14, .14, "sine", .6, 70); noise(.28, .6, .35, 6000); },
+    oops(){ tone(300, 0, .25, "sawtooth", .12, 150); },
+    boo(){ tone(140, 0, .35, "sawtooth", .1, 110); }
+  };
+
+  // ---------- state ----------
+  let seats = [], score = 0, room = 100, combo = 0, shushed = 0, fansHit = 0, missed = 0;
+  let running = false, startAt = 0, lastSpawn = 0, raf = 0;
+  const best = () => parseInt(store.get(BEST_KEY) || "0", 10) || 0;
+  function showBest(){ const b = best(); bestEl.textContent = b ? `Best: ${b} pts` : "Best: none yet"; }
+  showBest();
+
+  for (let i = 0; i < SEATS; i++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "seat"; b.dataset.i = i;
+    b.setAttribute("aria-label", "Empty seat");
+    b.innerHTML = FACE.empty;
+    b.addEventListener("pointerdown", e => { e.preventDefault(); tap(i); });
+    b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(i); } });
+    grid.appendChild(b);
+    seats.push({ el: b, kind: "empty", born: 0, life: 0, lineAt: 0 });
+  }
+
+  function setSeat(i, kind, life = 0){
+    const s = seats[i], now = performance.now();
+    s.kind = kind; s.born = now; s.life = life;
+    s.el.className = "seat" + (kind === "heckler" || kind === "fan" ? " pop " + kind : "");
+    const tag = kind === "heckler" ? `<span class="tag">${esc(pick(HECKLES))}</span>` : kind === "fan" ? `<span class="tag">Ha!</span>` : "";
+    const bar = life ? `<span class="life"><i></i></span>` : "";
+    s.el.innerHTML = (FACE[kind] || FACE.empty) + tag + bar;
+    s.el.setAttribute("aria-label", kind === "heckler" ? "Heckler, tap to shut down" : kind === "fan" ? "Laughing fan, do not tap" : "Empty seat");
+  }
+
+  function floatText(i, text, cls){
+    const f = document.createElement("span"); f.className = "float " + cls; f.textContent = text;
+    seats[i].el.appendChild(f); setTimeout(() => f.remove(), 700);
+  }
+  function say(kicker, text, bad){ bubble.className = "bubble" + (bad ? " bad" : ""); bubble.innerHTML = `<span><span class="kick">${esc(kicker)}</span>${esc(text)}</span>`; }
+
+  function drawCard(){
+    const punches = Math.min(5, Math.floor(score / PUNCH_EVERY));
+    holesEl.innerHTML = "";
+    for (let k = 0; k < 5; k++) holesEl.insertAdjacentHTML("beforeend", `<div class="hole ${k < punches ? "on" : ""}">${(k + 1) * PUNCH_EVERY}</div>`);
+    scoreEl.textContent = `${score} pts`;
+    return punches;
+  }
+  drawCard();
+  function drawRoom(){
+    room = Math.max(0, Math.min(100, room));
+    fill.style.width = room + "%"; fill.classList.toggle("low", room < 35);
+    roomPct.textContent = Math.round(room) + "%";
+  }
+
+  function tap(i){
+    if (!running) return;
+    audio();
+    const s = seats[i];
+    if (s.kind === "heckler") {
+      const before = Math.floor(score / PUNCH_EVERY);
+      combo++; shushed++;
+      const pts = 10 + Math.min(6, combo - 1);
+      score += pts; room += 3;
+      setSeat(i, "shushed"); setTimeout(() => { if (seats[i].kind === "shushed") setSeat(i, "empty"); }, 450);
+      floatText(i, "+" + pts, "plus");
+      say(combo > 2 ? `Comeback · ${combo} in a row` : "Comeback", pick(COMEBACKS));
+      const after = Math.min(5, Math.floor(score / PUNCH_EVERY));
+      if (after > before && before < 5) sfx.punch(); else sfx.zing();
+    } else if (s.kind === "fan") {
+      combo = 0; fansHit++;
+      score = Math.max(0, score - 10); room -= 15;
+      setSeat(i, "empty"); floatText(i, "−10", "minus");
+      say("Oops", "That was your biggest fan. Now they're just checking their phone.", true);
+      sfx.oops();
+    } else return;
+    drawCard(); drawRoom();
+  }
+
+  function start(){
+    audio();
+    score = 0; room = 100; combo = 0; shushed = 0; fansHit = 0; missed = 0;
+    seats.forEach((_, i) => setSeat(i, "empty"));
+    drawCard(); drawRoom();
+    say("You're on", "Here they come. Tap the hecklers.");
+    overlay.hidden = true; running = true;
+    startAt = performance.now(); lastSpawn = startAt - 400;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+
+  function loop(now){
+    if (!running) return;
+    const elapsed = (now - startAt) / 1000;
+    const left = Math.max(0, SET_SECONDS - elapsed);
+    clock.innerHTML = `<small>Set</small>${Math.ceil(left)}`;
+    const progress = elapsed / SET_SECONDS;                 // 0 → 1 over the set
+    const gap = 950 - 520 * progress;                       // spawns speed up
+    const life = 1700 - 750 * progress;                     // and they talk faster
+
+    seats.forEach((s, i) => {
+      if ((s.kind === "heckler" || s.kind === "fan") && s.life) {
+        const t = (now - s.born) / s.life;
+        const bar = s.el.querySelector(".life i");
+        if (bar) bar.style.transform = `scaleX(${Math.max(0, 1 - t)})`;
+        if (t >= 1) {
+          if (s.kind === "heckler") {
+            missed++; combo = 0; room -= 12; drawRoom(); sfx.boo();
+            say("Heckled", "They finished their sentence. The whole room heard it.", true);
+          }
+          setSeat(i, "empty");
+        }
+      }
+    });
+
+    if (now - lastSpawn > gap) {
+      lastSpawn = now;
+      const free = seats.map((s, i) => s.kind === "empty" ? i : -1).filter(i => i >= 0);
+      const n = progress > .6 && Math.random() < .35 ? 2 : 1;
+      for (let k = 0; k < n && free.length; k++) {
+        const i = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+        const fanChance = .22 + .13 * progress;
+        if (Math.random() < fanChance) setSeat(i, "fan", life * 1.15);
+        else setSeat(i, "heckler", life);
+      }
+    }
+
+    if (room <= 0 || left <= 0) return finish(room <= 0);
+    raf = requestAnimationFrame(loop);
+  }
+
+  function finish(lostRoom){
+    running = false; cancelAnimationFrame(raf);
+    seats.forEach((_, i) => setSeat(i, "empty"));
+    const punches = drawCard();
+    const prev = best(), isBest = score > prev;
+    if (isBest) store.set(BEST_KEY, String(score));
+    showBest();
+    let title, line;
+    if (lostRoom) { title = "You lost the room"; line = "The hecklers won this one. It happens to everybody. Get back up there."; }
+    else if (punches >= 5) { title = "Full punch card"; line = "Total control. The room is yours. Book the encore."; }
+    else if (punches >= 3) { title = "Room handled"; line = "A few got through, but the crowd stayed with you."; }
+    else { title = "Rough Saturday"; line = "Loud crowd. Next time hit them before they finish the sentence."; }
+    say("Goodnight", "Thanks, everybody. Tip your servers.");
+    panel.innerHTML = `
+      <h2>${title}</h2>
+      <div class="big">${score}<span style="font-size:28px;color:var(--muted)"> pts</span></div>
+      <p>${shushed} hecklers shut down · ${missed} got through · ${fansHit} ${fansHit === 1 ? "fan" : "fans"} bonked.${isBest ? " New personal best." : prev ? ` Your best is ${prev}.` : ""}</p>
+      <p>${line}</p>
+      <div class="row"><button class="go" id="again" type="button">Run it back</button></div>
+      <div class="row"><a class="ghost" href="/games/tight-five">Try Tight Five</a><a class="ghost" href="/">See real comedy</a></div>`;
+    overlay.hidden = false;
+    $("again").addEventListener("click", start);
+    $("again").focus();
+  }
+
+  $("start").addEventListener("click", start);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && running) finish(false); });
+})();
+</script>
+</body>
+</html>
