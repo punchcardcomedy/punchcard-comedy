@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://punchcardcomedy.com/sitemap.xml
