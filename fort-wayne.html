@@ -47,6 +47,12 @@
   .lede{margin:24px 0 0;color:var(--muted);font-size:19px;max-width:560px}
   .cta{display:inline-flex;align-items:center;margin-top:32px;min-height:52px;padding:0 28px;border-radius:999px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none}
   .cta:hover{background:var(--accent-hover);color:var(--bg)}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:32px}
+  .cta-row .cta{margin-top:0}
+  .cta-alt{color:var(--muted);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+  .cta-alt:hover{color:var(--accent-hover)}
+  html{scroll-behavior:smooth}
+  #buy,#join{scroll-margin-top:16px}
   .ticket{flex:1 1 280px;max-width:340px;margin:0 auto;background:var(--accent);color:#2D0E55;border-radius:24px;padding:36px;transform:rotate(4deg);box-shadow:0 24px 64px rgba(0,0,0,.5)}
   .ticket p{margin:0}
   .ticket .t1{font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.12em;text-transform:uppercase}
@@ -97,6 +103,17 @@
   button:hover{background:var(--accent-hover)}
   button:focus-visible,.cta:focus-visible{outline:2px solid var(--text);outline-offset:3px}
   .fine{margin:12px 0 0;color:var(--dim);font-size:14px}
+  .buy{background:var(--band)}
+  .buy-card{max-width:560px;padding:32px;border:1.5px solid var(--line);border-radius:22px;background:var(--panel);display:grid;gap:18px}
+  .mock-tag{justify-self:start;padding:3px 12px;border-radius:999px;border:1.5px dashed var(--accent);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .buy-price{display:flex;align-items:baseline;gap:10px}
+  .buy-price .amt{font-family:Anton,Impact,sans-serif;font-size:64px;line-height:1;color:var(--accent)}
+  .buy-price .per{color:var(--muted);font-size:18px}
+  .buy-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .buy-list li{display:flex;gap:10px;align-items:baseline}
+  .buy-list li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);transform:translateY(-2px)}
+  .buy-card button{width:100%}
+  .mock-note{margin:0;padding:12px 16px;border-radius:12px;background:#1F1530;color:var(--muted);font-size:14px}
   .hp{display:none}
 
   .faq-list{display:grid;gap:12px;max-width:820px}
@@ -125,7 +142,7 @@
     <p class="eyebrow">Fort Wayne, Indiana</p>
     <h1>Two Saturday comedy shows a month. $35.</h1>
     <p class="lede">Punchcard is a monthly pass for live stand-up at Fort Wayne Comedy Club. Your seats are held for you, you book with a member code, and you get early access to headliner shows.</p>
-    <a class="cta" href="#join">Get on the Fort Wayne list</a>
+    <div class="cta-row"><a class="cta" href="#buy">Get the pass, $35/month</a><a class="cta-alt" href="#join">Or join the list</a></div>
   </div>
 
   <div class="ticket" aria-hidden="true">
@@ -198,6 +215,28 @@
   </div>
 </section>
 
+<section class="buy" id="buy">
+  <div class="inner">
+    <div>
+      <h2>Get the Fort Wayne pass</h2>
+      <p class="sub">This is how signing up will look once passes open.</p>
+    </div>
+    <div class="buy-card">
+      <span class="mock-tag">Preview only</span>
+      <div class="buy-price"><span class="amt">$35</span><span class="per">a month</span></div>
+      <ul class="buy-list">
+        <li>Two Saturday shows a month, or one show plus a seat for a friend</li>
+        <li>Your seats are held until 24 hours before showtime</li>
+        <li>Unused codes carry over and last 60 days</li>
+        <li>Cancel anytime</li>
+      </ul>
+      <button type="button" id="buy-btn">Get the Fort Wayne pass</button>
+      <p class="mock-note" id="buy-note" hidden>Preview only. At launch, this button opens a secure Stripe checkout. Nothing is charged here.</p>
+      <p class="fine">Billed monthly through Stripe. Your member codes arrive by email right after you sign up.</p>
+    </div>
+  </div>
+</section>
+
 <section id="join">
   <div class="inner">
     <div>
@@ -243,6 +282,7 @@
       if (n) { n.textContent = "You're on the Fort Wayne list. We'll email you when passes open."; n.style.color = '#E8C36A'; n.style.fontSize = '17px'; n.style.fontWeight = '700'; }
     }
   } catch (e) {}
+  document.getElementById('buy-btn').addEventListener('click',function(){document.getElementById('buy-note').hidden=false;});
 </script>
 </body>
 </html>
