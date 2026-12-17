@@ -37,10 +37,8 @@
   .logo img{width:34px;height:34px;border-radius:8px}
   .pill{border:1px solid var(--line);color:var(--dim);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
 
-  /* Draft-only: banner and placeholder markers. Delete these two rules and the .draft-banner div when publishing. */
+  /* Draft-only: delete this rule and the .draft-banner div when publishing. */
   .draft-banner{background:var(--accent);color:var(--band);text-align:center;font-weight:700;font-size:14px;padding:10px 16px}
-  .tbd{display:inline;padding:.08em .4em;outline:2px dashed var(--accent);outline-offset:6px;border-radius:8px;background:rgba(232,195,106,.1);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .tbd-note{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--band);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle;line-height:1.6}
 
   main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:48px 24px 64px;display:flex;flex-wrap:wrap;gap:48px;align-items:center}
   .copy{flex:999 1 480px;min-width:0}
@@ -71,12 +69,23 @@
 
   .club{background:var(--band)}
   .club .inner{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center;gap:40px}
-  .facts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
-  .facts li{display:flex;gap:12px;flex-wrap:wrap}
-  .facts .k{min-width:96px;color:var(--dim);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
-  .facts .v{color:var(--text)}
+  .facts{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0;max-width:520px}
+  .facts li{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:16px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
+  .facts li:last-child{border-bottom:1px solid var(--line)}
+  .facts .k{color:var(--dim);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+  .facts .v{color:var(--text);line-height:1.45}
   .photo-slot{aspect-ratio:4/3;border-radius:20px;border:2px dashed var(--accent);background:#1F1530;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--muted)}
-  #coming-up .photo-slot{aspect-ratio:16/9;max-width:820px}
+  .clips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .clips a{display:flex;flex-direction:column;gap:10px;height:100%;padding:22px;border:1.5px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .15s,transform .15s}
+  .clips a:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .clips a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .clips .when{align-self:flex-start;padding:3px 12px;border-radius:999px;background:var(--accent);color:var(--band);font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .clips .who{font-family:Anton,Impact,sans-serif;font-size:28px;line-height:1.05;text-transform:uppercase}
+  .clips .what{color:var(--muted);font-size:15px;flex:1}
+  .clips .play{display:flex;align-items:center;gap:8px;color:var(--accent-hover);font-weight:700;font-size:15px}
+  .clips .play::before{content:"";width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent currentColor}
+  .clips-note{margin:4px 0 0;color:var(--dim);font-size:14px}
+  .club-logo{display:block;width:140px;height:140px;border-radius:14px;margin:0 0 20px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
   .photo-slot strong{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;text-transform:uppercase;color:var(--accent)}
 
   form{display:flex;flex-wrap:wrap;gap:12px;max-width:520px}
@@ -104,7 +113,7 @@
 </head>
 <body>
 
-<div class="draft-banner">Draft preview for Fort Wayne Comedy Club. Not public. Spots outlined in gold are still to be confirmed with the club.</div>
+<div class="draft-banner">Draft preview for Fort Wayne Comedy Club. Not public.</div>
 
 <header>
   <a class="logo" href="/"><img src="favicon.svg" alt="" width="34" height="34">Punchcard Comedy</a>
@@ -115,7 +124,7 @@
   <div class="copy">
     <p class="eyebrow">Fort Wayne, Indiana</p>
     <h1>Two Saturday comedy shows a month. $35.</h1>
-    <p class="lede">Punchcard is a monthly pass for live stand-up at <span class="tbd">Fort Wayne Comedy Club</span>. Your seats are held for you, you book with a member code, and you get early access to headliner shows.</p>
+    <p class="lede">Punchcard is a monthly pass for live stand-up at Fort Wayne Comedy Club. Your seats are held for you, you book with a member code, and you get early access to headliner shows.</p>
     <a class="cta" href="#join">Get on the Fort Wayne list</a>
   </div>
 
@@ -158,16 +167,16 @@
 <section class="club" id="the-club">
   <div class="inner">
     <div>
-      <h2><span class="tbd">Fort Wayne Comedy Club</span></h2>
+      <h2>Fort Wayne Comedy Club</h2>
       <ul class="facts">
-        <li><span class="k">Shows</span><span class="v">Saturdays at 7:30 PM <span class="tbd-note">Confirm shows</span></span></li>
-        <li><span class="k">Where</span><span class="v"><span class="tbd">Inside 469 Sports &amp; Spirits, Fort Wayne</span> <span class="tbd-note">Confirm address</span></span></li>
-        <li><span class="k">Seats</span><span class="v">A set number of member seats each show, chosen by the club <span class="tbd-note">Confirm count</span></span></li>
+        <li><span class="k">Shows</span><span class="v">Saturdays at 7:30 PM</span></li>
+        <li><span class="k">Where</span><span class="v">Inside 469 Sports &amp; Spirits, 1324 Minnich Rd, New Haven</span></li>
+        <li><span class="k">Seats</span><span class="v">A set number of member seats each show, chosen by the club</span></li>
       </ul>
     </div>
-    <div class="photo-slot" role="img" aria-label="Placeholder for a club photo and logo">
-      <strong>Club photo and logo</strong>
-      <span>Goes here once the club says Punchcard can use them.</span>
+    <div class="photo-slot" role="img" aria-label="Placeholder for a club photo">
+      <strong>Club photo</strong>
+      <span>Goes here once the club sends one.</span>
     </div>
   </div>
 </section>
@@ -176,12 +185,16 @@
   <div class="inner">
     <div>
       <h2>Coming up at the club</h2>
-      <p class="sub">See who's on stage this month before you book.</p>
+      <p class="sub">Saturday headliners for January and February. Watch a clip, then book your seat.</p>
     </div>
-    <div class="photo-slot" role="img" aria-label="Placeholder for clips of upcoming comedians">
-      <strong>Comedian clips</strong>
-      <span>Short clips of the club's upcoming comedians go here.</span>
-    </div>
+    <ul class="clips">
+      <li><a href="https://www.youtube.com/watch?v=FMn17xP2s5A" target="_blank" rel="noopener"><span class="when">Sat, Jan 2</span><span class="who">Sherry Hoenicke</span><span class="what">A set filmed at Krackpots Comedy Club.</span><span class="play">Watch on YouTube</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=Et7_WHFypjQ" target="_blank" rel="noopener"><span class="when">Sat, Jan 16</span><span class="who">Larry Reeb</span><span class="what">A short set filmed by Open Bar Comedy.</span><span class="play">Watch on YouTube</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=XwkSlF_QuZY" target="_blank" rel="noopener"><span class="when">Sat, Jan 23</span><span class="who">Eileen Nolton</span><span class="what">A full set from a show in Niles, Michigan.</span><span class="play">Watch on YouTube</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=lZIU6OPHNSc" target="_blank" rel="noopener"><span class="when">Sat, Feb 6</span><span class="who">Keith Lenart</span><span class="what">Live at McCurdy's Comedy Theatre.</span><span class="play">Watch on YouTube</span></a></li>
+      <li><a href="https://www.youtube.com/watch?v=2bFyT-Rd5a4" target="_blank" rel="noopener"><span class="when">Sat, Feb 27</span><span class="who">Kate Brindle</span><span class="what">Stand-up at Action Detroit.</span><span class="play">Watch on YouTube</span></a></li>
+    </ul>
+    <p class="clips-note">Clips open on YouTube. Full lineup and tickets on the club's calendar.</p>
   </div>
 </section>
 
@@ -189,7 +202,7 @@
   <div class="inner">
     <div>
       <h2>Get on the Fort Wayne list</h2>
-      <p class="sub">Passes open <span class="tbd">[launch date]</span>. Leave your email and we'll send you one message when you can sign up.</p>
+      <p class="sub">Passes open soon. Leave your email and we'll send you one message when you can sign up.</p>
     </div>
     <form action='/fort-wayne?joined=1#join' method='POST' name='fort-wayne-waitlist'>
       <input type="hidden" name="form-name" value="fort-wayne-waitlist">
@@ -212,7 +225,7 @@
       <details><summary>Can I bring more than one friend?</summary><p>Yes. Your pass can cover one friend for one show. Anyone else can buy a regular ticket and sit with you.</p></details>
       <details><summary>What are headliner shows?</summary><p>When a touring headliner is booked, members get to book before tickets open to the public.</p></details>
       <details><summary>Can I cancel any time?</summary><p>Yes. Cancel whenever you want and you won't be charged again. Your pass stays active until the end of the month you've paid for. See our <a href="/terms">terms and refund policy</a>.</p></details>
-      <details><summary>When can I sign up?</summary><p>Passes open <span class="tbd">[launch date]</span>. <a href="#join">Join the Fort Wayne list</a> and you'll get one email when they do.</p></details>
+      <details><summary>When can I sign up?</summary><p>Passes open soon. <a href="#join">Join the Fort Wayne list</a> and you'll get one email when they do.</p></details>
     </div>
   </div>
 </section>
